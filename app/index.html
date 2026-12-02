@@ -44,6 +44,7 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:fle
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 .tab .n{font-family:var(--mono);font-size:.72rem;font-weight:500;background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:1px 7px}
 button,select,input{font:inherit;color:inherit}
+select option{background:var(--surface);color:var(--ink)}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
@@ -185,10 +186,16 @@ mark{background:var(--accent-soft);color:var(--ink);border-radius:3px;padding:0 
 @keyframes hit{0%,40%{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){.task.hit{animation:none;background:var(--accent-soft)}}
 .due-wrap{display:flex;align-items:center;gap:6px}
-.repsel{border:1px dashed var(--line);background:transparent;border-radius:7px;padding:4px 6px;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer;-webkit-appearance:none;appearance:none;background-image:none;text-align:center;text-align-last:center;max-width:8.5em}
-.repsel:hover{border-color:var(--accent);color:var(--ink)}
-.repsel:not(.on){width:2.7em;padding:4px 2px}
-.repsel.on{border:1px solid var(--accent);background:var(--accent-soft);color:var(--ink)}
+.repbtn{display:inline-flex;align-items:center;gap:4px;border:1px dashed var(--line);background:transparent;border-radius:7px;padding:4px 8px;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;line-height:1.2}
+.repbtn .ri{font-size:1rem;line-height:1}
+.repbtn:hover{border-color:var(--accent);border-style:solid;color:var(--ink)}
+.repbtn.on{border:1px solid var(--accent);background:var(--accent-soft);color:var(--ink)}
+.repmenu{position:fixed;z-index:50;min-width:12.5em;background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:6px;display:flex;flex-direction:column;gap:2px}
+.repmenu .rm-h{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;padding:4px 8px 6px}
+.repmenu button{display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;background:transparent;color:var(--ink);text-align:left;padding:9px 10px;border-radius:7px;font-size:.95rem;font-weight:600;cursor:pointer}
+.repmenu button:hover,.repmenu button:focus-visible{background:var(--accent-soft)}
+.repmenu button.sel{background:var(--accent);color:var(--surface)}
+.repmenu small{font-weight:400;opacity:.8;font-size:.8rem}
 .reptag{font-size:.8rem;font-weight:700;background:var(--accent-soft);border-radius:7px;padding:3px 8px;white-space:nowrap}
 .xfer{width:2.7em;padding:4px 2px;text-align:center;text-align-last:center;font-weight:700;color:var(--accent);border-color:var(--accent);cursor:pointer;-webkit-appearance:none;appearance:none;background-image:none}
 .task[draggable="true"] .t{cursor:grab}
@@ -316,7 +323,7 @@ mark{background:var(--accent-soft);color:var(--ink);border-radius:3px;padding:0 
           </form>
         </div>
       </details>
-      <div class="legend"><span>✅ feita</span><span>⏰ em andamento</span><span>❌ a fazer</span><span>🔴 em atraso (marcado por você ou prazo vencido sem conclusão)</span><span>▸ 2/5 etapas = subtarefas da tarefa (toque para abrir)</span><span>🔁 recorrente: ao concluir, volta sozinha no próximo ciclo</span><span>🔧 Entrega = quem executa a etapa (pode ser alguém de fora)</span><span>↔ Transferir: arraste a tarefa até outro líder (computador) ou toque no ↔</span><span>⇅ Prioridade: arraste a tarefa para cima ou para baixo na lista (no celular, use ▲ ▼)</span></div>
+      <div class="legend"><span>✅ feita</span><span>⏰ em andamento</span><span>❌ a fazer</span><span>🔴 em atraso (marcado por você ou prazo vencido sem conclusão)</span><span>▸ 2/5 etapas = subtarefas da tarefa (toque para abrir)</span><span>↻ Repetir: toque no ↻ antes do prazo para a tarefa voltar sozinha toda semana, a cada 15 dias ou todo mês</span><span>🔧 Entrega = quem executa a etapa (pode ser alguém de fora)</span><span>↔ Transferir: arraste a tarefa até outro líder (computador) ou toque no ↔</span><span>⇅ Prioridade: arraste a tarefa para cima ou para baixo na lista (no celular, use ▲ ▼)</span></div>
     </section>
 
     <div class="boardbar" id="boardBar">
@@ -433,7 +440,7 @@ function dmy(s){if(!s)return"—";const d=parse(s);return pad(d.getDate())+"/"+p
 const aberta=t=>t.status!=="feita";
 /* recorrência: ao concluir, o app cria a próxima com o prazo do ciclo seguinte */
 const REP={semanal:{l:"toda semana",c:"semanal"},quinzenal:{l:"a cada 15 dias",c:"quinzenal"},mensal:{l:"todo mês",c:"mensal"}};
-function repOpts(sel,v){sel.innerHTML="";sel.append(new Option("🔁 Não repete",""));Object.entries(REP).forEach(([k,r])=>sel.append(new Option("🔁 "+r.l[0].toUpperCase()+r.l.slice(1),k)));sel.value=v||""}
+function repOpts(sel,v){sel.innerHTML="";sel.append(new Option("↻ Não repete",""));Object.entries(REP).forEach(([k,r])=>sel.append(new Option("↻ "+r.l[0].toUpperCase()+r.l.slice(1),k)));sel.value=v||""}
 function passo(s,rep){const d=parse(s);if(rep==="mensal"){const dia=d.getDate();const n=new Date(d.getFullYear(),d.getMonth()+1,1);n.setDate(Math.min(dia,new Date(n.getFullYear(),n.getMonth()+1,0).getDate()));return iso(n)}return iso(addDays(d,rep==="quinzenal"?14:7))}
 function proximoPrazo(t){let p=passo(t.prazo,t.repetir);const hoje=todayIso();let i=0;while(p<hoje&&i++<200)p=passo(p,t.repetir);return p}
 async function gerarProxima(t){
@@ -442,6 +449,26 @@ async function gerarProxima(t){
   const nova={lider:t.lider,titulo:t.titulo,prazo:proximoPrazo(t),status:"afazer",repetir:t.repetir,origem:t.id,criadaEm:new Date().toISOString()};
   if(t.entrega)nova.entrega=t.entrega;if(t.pai)nova.pai=t.pai;if(typeof t.ordem==="number")nova.ordem=t.ordem;
   await db.collection("tarefas").add(nova);return nova.prazo}
+const REPCURTO={semanal:"Semanal",quinzenal:"Quinzenal",mensal:"Mensal"};
+function fecharRepMenu(){const m=$("repMenu");if(m)m.remove()}
+function abrirRepMenu(t,btn){
+  const ja=$("repMenu");fecharRepMenu();if(ja&&ja.dataset.id===t.id)return;
+  const m=el("div","repmenu");m.id="repMenu";m.dataset.id=t.id;m.setAttribute("role","menu");
+  m.append(el("div","rm-h","Repetir esta tarefa"));
+  [["","Não repete",""],["semanal","Toda semana","+7 dias"],["quinzenal","A cada 15 dias","+15 dias"],["mensal","Todo mês","mesmo dia"]].forEach(([k,l,d])=>{
+    const b=el("button",(t.repetir||"")===k?"sel":"");b.type="button";b.setAttribute("role","menuitem");
+    b.append(el("span",null,((t.repetir||"")===k?"✓ ":"")+l));if(d)b.append(el("small",null,d));
+    b.onclick=async e=>{e.stopPropagation();fecharRepMenu();if((t.repetir||"")===k)return;
+      try{await db.doc("tarefas/"+t.id).update({repetir:k||null,atualizadaEm:new Date().toISOString()});toast(k?"↻ Agora repete "+REP[k].l+" — ao concluir, volta sozinha":"Não repete mais")}catch(err){toast("Não foi possível salvar a repetição")}};
+    m.append(b)});
+  document.body.append(m);
+  const r=btn.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;
+  let x=Math.min(Math.max(8,r.left),innerWidth-mw-8),y=r.bottom+6;if(y+mh>innerHeight-8)y=Math.max(8,r.top-mh-6);
+  m.style.left=x+"px";m.style.top=y+"px";const f=m.querySelector("button.sel")||m.querySelector("button");if(f)f.focus({preventScroll:true});
+}
+document.addEventListener("click",e=>{const m=$("repMenu");if(m&&!m.contains(e.target))fecharRepMenu()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")fecharRepMenu()});
+window.addEventListener("scroll",fecharRepMenu,{passive:true});window.addEventListener("resize",fecharRepMenu);
 async function desfazerProxima(t){const c=tarefas.find(x=>x.origem===t.id&&x.status==="afazer");if(c)await db.doc("tarefas/"+c.id).delete()}
 function entregaTxt(t){return t.entrega?" — entrega: "+t.entrega:""}
 function extra(t){if(t.status==="feita")return"";if(isLate(t))return" (atrasada, prazo era "+br(t.prazo)+")";return" (prazo "+br(t.prazo)+")"}
@@ -535,16 +562,15 @@ function taskRow(t,ctx){
   const d=el("button","btn ghost small",pendingDel===t.id?conf:"Excluir");d.type="button";d.setAttribute("aria-label","Excluir");
   if(pendingDel===t.id)d.classList.add("confirm");d.onclick=()=>delTarefa(t);acts.append(d);
   if(!canWrite){m.disabled=true;s.disabled=true;acts.hidden=true}
-  /* 🔁 repetição direto na linha, antes do prazo: toque para escolher */
+  /* ↻ repetição direto na linha, antes do prazo: toque para escolher */
   const dw=el("span","due-wrap");
   if(!ks.length){
-    if(canWrite){const rs=el("select","repsel"+(t.repetir?" on":""));rs.id="rp-"+t.id;rs.title="Repetir esta tarefa";rs.setAttribute("aria-label","Repetir esta tarefa");
-      rs.append(new Option(t.repetir?"🔁 —":"🔁","")) ;rs.options[0].textContent=t.repetir?"🔁 Não repete":"🔁";
-      Object.entries(REP).forEach(([k,r])=>rs.append(new Option("🔁 "+({semanal:"Semanal",quinzenal:"Quinzenal",mensal:"Mensal"})[k],k)));
-      rs.value=t.repetir||"";
-      rs.onchange=async()=>{const v=rs.value;try{await db.doc("tarefas/"+t.id).update({repetir:v||null,atualizadaEm:new Date().toISOString()});toast(v?"🔁 Agora repete "+REP[v].l+" — ao concluir, volta sozinha":"Não repete mais")}catch(e){toast("Não foi possível salvar a repetição")}};
-      dw.append(rs)}
-    else if(t.repetir&&REP[t.repetir])dw.append(el("span","reptag","🔁 "+REP[t.repetir].l))}
+    if(canWrite){const rb=el("button","repbtn"+(t.repetir?" on":""));rb.type="button";rb.id="rp-"+t.id;
+      const lab=t.repetir?REPCURTO[t.repetir]:"";rb.append(el("span","ri","↻"));if(lab)rb.append(el("span",null,lab));
+      rb.title=t.repetir?"Repete "+REP[t.repetir].l+" — toque para mudar":"Não repete — toque para repetir";rb.setAttribute("aria-label",rb.title);rb.setAttribute("aria-haspopup","menu");
+      rb.onclick=e=>{e.stopPropagation();abrirRepMenu(t,rb)};
+      dw.append(rb)}
+    else if(t.repetir&&REP[t.repetir])dw.append(el("span","reptag","↻ "+REP[t.repetir].l))}
   dw.append(du);
   li.append(m,tt,dw,s,acts);return li;
 }
@@ -754,7 +780,7 @@ function renderConcluidas(){
       const ks=kids(t);if(ks.length){const ab=ks.filter(aberta).length;meta.append(" · Projeto com "+ks.length+" etapas"+(ab?" ("+ab+" ainda aberta"+(ab>1?"s":"")+")":""))}
       if(t.entrega)add("Entrega: ",t.entrega);
       add("Prazo era: ",dm(t.prazo));
-      if(t.repetir&&REP[t.repetir])meta.append(" · 🔁 "+REP[t.repetir].l);
+      if(t.repetir&&REP[t.repetir])meta.append(" · ↻ "+REP[t.repetir].l);
       main.append(meta);
       const side=el("div","cc-side");side.append(el("span","cc-date","✅ "+dmy(d)));
       if(canWrite){const rb=el("button","btn small","Reabrir");rb.type="button";rb.title="Voltar para o quadro de tarefas";rb.setAttribute("aria-label","Reabrir "+t.titulo);rb.onclick=()=>setStatus(t,"andamento");side.append(rb)}
@@ -829,7 +855,7 @@ async function setStatus(t,st){if(!db||t.status===st)return;const antes=t.status
   try{await db.doc("tarefas/"+t.id).update(upd);
     let prox=null;if(st==="feita"){try{prox=await gerarProxima(t)}catch(e){toast("Concluída, mas não foi possível criar a próxima repetição")}}
     else if(antes==="feita"&&t.repetir){try{await desfazerProxima(t)}catch(e){}}
-    if(st==="feita")toastAcao("✅ Concluída"+(prox?" — 🔁 volta em "+br(prox)+".":" — guardada na aba Concluídas."),"Desfazer",()=>setStatus(byId[t.id]||t,antes));
+    if(st==="feita")toastAcao("✅ Concluída"+(prox?" — ↻ volta em "+br(prox)+".":" — guardada na aba Concluídas."),"Desfazer",()=>setStatus(byId[t.id]||t,antes));
     else if(antes==="feita"&&tab==="concluidas")toast("Reaberta — voltou para o quadro de Tarefas")}
   catch(e){toast("Não foi possível salvar o status")}}
 async function delTarefa(t){if(pendingDel!==t.id){pendingDel=t.id;render();return}pendingDel=null;

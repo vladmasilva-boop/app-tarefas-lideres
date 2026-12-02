@@ -1,5 +1,9 @@
 # Histórico de versões do app
 
+## v26 (02/12/2026)
+- Botão de repetição troca o seletor do sistema por um menu próprio, legível no tema escuro e no Windows: título, opção marcada com ✓ e dica (+7 dias, +15 dias, mesmo dia). Ícone ↻ no lugar do emoji 🔁, que aparecia como quadrado em alguns computadores.
+- Listas suspensas usam as cores do tema (texto não some mais no fundo branco).
+
 ## v25 (02/12/2026)
 - Botão 🔁 direto em cada linha, antes do prazo: escolhe Semanal, Quinzenal, Mensal ou Não repete, sem abrir o Editar. Fica dourado quando a tarefa repete.
 
