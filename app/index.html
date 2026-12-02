@@ -189,6 +189,7 @@ mark{background:var(--accent-soft);color:var(--ink);border-radius:3px;padding:0 
 .repbtn{display:inline-flex;align-items:center;gap:4px;border:1px dashed var(--line);background:transparent;border-radius:7px;padding:4px 8px;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;line-height:1.2}
 .repbtn .ri{font-size:1rem;line-height:1}
 .repbtn:hover{border-color:var(--accent);border-style:solid;color:var(--ink)}
+.repbtn.proj{opacity:.35;cursor:help}
 .repbtn.on{border:1px solid var(--accent);background:var(--accent-soft);color:var(--ink)}
 .mwrap{display:flex;align-items:center;gap:6px}
 .pbtn{width:1.9em;height:1.9em;border-radius:999px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1rem;line-height:1;cursor:pointer;border:1px dashed var(--line);background:transparent;color:var(--muted);padding:0}
@@ -602,6 +603,9 @@ function taskRow(t,ctx){
       rb.onclick=e=>{e.stopPropagation();abrirRepMenu(t,rb)};
       dw.append(rb)}
     else if(t.repetir&&REP[t.repetir])dw.append(el("span","reptag","↻ "+REP[t.repetir].l))}
+  else if(canWrite){const rb=el("button","repbtn proj");rb.type="button";rb.append(el("span","ri","↻"));
+    rb.title="Projetos com etapas não se repetem. Para repetir, use o ↻ em cada etapa.";rb.setAttribute("aria-label",rb.title);
+    rb.onclick=e=>{e.stopPropagation();toast("Projeto com etapas não se repete. Abra as etapas e use o ↻ em cada uma.")};dw.append(rb)}
   dw.append(du);
   const mw=el("span","mwrap");
   const pb=el("button","pbtn"+(PRIO[t.prio]?" p"+t.prio:""),PRIO[t.prio]?t.prio:"");pb.type="button";pb.id="pr-"+t.id;

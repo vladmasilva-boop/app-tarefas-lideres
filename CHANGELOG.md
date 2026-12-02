@@ -1,5 +1,8 @@
 # Histórico de versões do app
 
+## v29 (02/12/2026)
+- Tarefas com etapas mostram o ↻ apagado (alinhado com as outras linhas); ao tocar, explica que projeto não se repete e que a repetição vai em cada etapa.
+
 ## v28 (02/12/2026)
 - Repetição "Todo dia" (`repetir: diaria`), logo abaixo de "Não repete": ao concluir, volta no dia seguinte.
 - A próxima repetição sempre cai depois de hoje (antes podia cair no próprio dia ao concluir uma tarefa atrasada).
