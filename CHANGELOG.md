@@ -1,5 +1,9 @@
 # Histórico de versões do app
 
+## v28 (02/12/2026)
+- Repetição "Todo dia" (`repetir: diaria`), logo abaixo de "Não repete": ao concluir, volta no dia seguinte.
+- A próxima repetição sempre cai depois de hoje (antes podia cair no próprio dia ao concluir uma tarefa atrasada).
+
 ## v27 (02/12/2026)
 - Prioridade A/B/C (campo `prio`): círculo antes do status; toque abre menu com o critério de cada letra. A em vermelho, B em dourado, C em cinza.
 - Lista de cada líder e mensagem de WhatsApp ordenadas A → B → C → sem letra; dentro de cada letra vale a ordem arrastada. Itens com letra entram como "[A]" na mensagem.

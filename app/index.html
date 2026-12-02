@@ -453,17 +453,17 @@ function concluidaEm(t){const s=t.concluidaEm||t.atualizadaEm||"";if(s){const d=
 function dmy(s){if(!s)return"—";const d=parse(s);return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()}
 const aberta=t=>t.status!=="feita";
 /* recorrência: ao concluir, o app cria a próxima com o prazo do ciclo seguinte */
-const REP={semanal:{l:"toda semana",c:"semanal"},quinzenal:{l:"a cada 15 dias",c:"quinzenal"},mensal:{l:"todo mês",c:"mensal"}};
+const REP={diaria:{l:"todo dia",c:"diaria"},semanal:{l:"toda semana",c:"semanal"},quinzenal:{l:"a cada 15 dias",c:"quinzenal"},mensal:{l:"todo mês",c:"mensal"}};
 function repOpts(sel,v){sel.innerHTML="";sel.append(new Option("↻ Não repete",""));Object.entries(REP).forEach(([k,r])=>sel.append(new Option("↻ "+r.l[0].toUpperCase()+r.l.slice(1),k)));sel.value=v||""}
-function passo(s,rep){const d=parse(s);if(rep==="mensal"){const dia=d.getDate();const n=new Date(d.getFullYear(),d.getMonth()+1,1);n.setDate(Math.min(dia,new Date(n.getFullYear(),n.getMonth()+1,0).getDate()));return iso(n)}return iso(addDays(d,rep==="quinzenal"?14:7))}
-function proximoPrazo(t){let p=passo(t.prazo,t.repetir);const hoje=todayIso();let i=0;while(p<hoje&&i++<200)p=passo(p,t.repetir);return p}
+function passo(s,rep){const d=parse(s);if(rep==="mensal"){const dia=d.getDate();const n=new Date(d.getFullYear(),d.getMonth()+1,1);n.setDate(Math.min(dia,new Date(n.getFullYear(),n.getMonth()+1,0).getDate()));return iso(n)}return iso(addDays(d,rep==="diaria"?1:rep==="quinzenal"?14:7))}
+function proximoPrazo(t){let p=passo(t.prazo,t.repetir);const hoje=todayIso();let i=0;while(p<=hoje&&i++<400)p=passo(p,t.repetir);return p}
 async function gerarProxima(t){
   if(!t.repetir||!REP[t.repetir]||kids(t).length)return null;
   if(tarefas.some(x=>x.origem===t.id))return null;
   const nova={lider:t.lider,titulo:t.titulo,prazo:proximoPrazo(t),status:"afazer",repetir:t.repetir,origem:t.id,criadaEm:new Date().toISOString()};
   if(t.entrega)nova.entrega=t.entrega;if(t.pai)nova.pai=t.pai;if(typeof t.ordem==="number")nova.ordem=t.ordem;
   await db.collection("tarefas").add(nova);return nova.prazo}
-const REPCURTO={semanal:"Semanal",quinzenal:"Quinzenal",mensal:"Mensal"};
+const REPCURTO={diaria:"Diária",semanal:"Semanal",quinzenal:"Quinzenal",mensal:"Mensal"};
 function abrirPrioMenu(t,btn){
   const ja=$("repMenu");fecharRepMenu();if(ja&&ja.dataset.id==="P"+t.id)return;
   const m=el("div","repmenu");m.id="repMenu";m.dataset.id="P"+t.id;m.setAttribute("role","menu");
@@ -488,7 +488,7 @@ function abrirRepMenu(t,btn){
   const ja=$("repMenu");fecharRepMenu();if(ja&&ja.dataset.id===t.id)return;
   const m=el("div","repmenu");m.id="repMenu";m.dataset.id=t.id;m.setAttribute("role","menu");
   m.append(el("div","rm-h","Repetir esta tarefa"));
-  [["","Não repete",""],["semanal","Toda semana","+7 dias"],["quinzenal","A cada 15 dias","+15 dias"],["mensal","Todo mês","mesmo dia"]].forEach(([k,l,d])=>{
+  [["","Não repete",""],["diaria","Todo dia","volta amanhã"],["semanal","Toda semana","+7 dias"],["quinzenal","A cada 15 dias","2 semanas"],["mensal","Todo mês","mesmo dia"]].forEach(([k,l,d])=>{
     const b=el("button",(t.repetir||"")===k?"sel":"");b.type="button";b.setAttribute("role","menuitem");
     b.append(el("span",null,((t.repetir||"")===k?"✓ ":"")+l));if(d)b.append(el("small",null,d));
     b.onclick=async e=>{e.stopPropagation();fecharRepMenu();if((t.repetir||"")===k)return;
