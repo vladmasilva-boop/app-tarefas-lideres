@@ -1,5 +1,10 @@
 # Histórico de versões do app
 
+## v24 (02/12/2026)
+- Tarefas recorrentes: opção 🔁 Repetir (toda semana, a cada 15 dias, todo mês) ao criar e no Editar (campo `repetir`).
+- Ao concluir uma recorrente, o app cria a próxima com o prazo do ciclo seguinte (campo `origem` aponta para a anterior). Se o prazo novo já tiver passado, avança até ficar em dia. O Desfazer/Reabrir apaga a cópia criada.
+- Tarefas com etapas não repetem.
+
 ## v23 (26/11/2026)
 - Tarefa principal marcada ✅ sai do quadro mesmo com etapas ainda abertas (essas etapas também saem). Ela aparece em Concluídas com o aviso "X ainda abertas".
 
