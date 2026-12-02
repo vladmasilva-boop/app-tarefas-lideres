@@ -89,7 +89,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--muted)}
 .leader-head .unit{font-size:.82rem;color:var(--muted)}
 .tally{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
 ul.tasks{list-style:none;margin:0;padding:0}
-.task{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line)}
 .task:last-child{border-bottom:0}
 .mark{width:2.1em;height:2.1em;border-radius:7px;display:grid;place-items:center;font-size:1.05rem;border:1px solid transparent;cursor:pointer;background:var(--todo-bg)}
 .mark.ok{background:var(--ok-bg)} .mark.wip{background:var(--wip-bg)} .mark.late{background:var(--late-bg);border-color:var(--late)}
@@ -190,6 +190,15 @@ mark{background:var(--accent-soft);color:var(--ink);border-radius:3px;padding:0 
 .repbtn .ri{font-size:1rem;line-height:1}
 .repbtn:hover{border-color:var(--accent);border-style:solid;color:var(--ink)}
 .repbtn.on{border:1px solid var(--accent);background:var(--accent-soft);color:var(--ink)}
+.mwrap{display:flex;align-items:center;gap:6px}
+.pbtn{width:1.9em;height:1.9em;border-radius:999px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1rem;line-height:1;cursor:pointer;border:1px dashed var(--line);background:transparent;color:var(--muted);padding:0}
+.pbtn:hover{border-color:var(--accent);color:var(--ink)}
+.pbtn.pA{background:var(--late);border:1px solid var(--late);color:var(--surface)}
+.pbtn.pB{background:var(--accent);border:1px solid var(--accent);color:var(--surface)}
+.pbtn.pC{background:var(--todo-bg);border:1px solid var(--todo);color:var(--ink)}
+.task.sub .pbtn{width:1.7em;height:1.7em;font-size:.9rem}
+.repmenu .rm-crit{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.repmenu .rm-crit small{white-space:normal;max-width:17em}
 .repmenu{position:fixed;z-index:50;min-width:12.5em;background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:6px;display:flex;flex-direction:column;gap:2px}
 .repmenu .rm-h{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;padding:4px 8px 6px}
 .repmenu button{display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;background:transparent;color:var(--ink);text-align:left;padding:9px 10px;border-radius:7px;font-size:.95rem;font-weight:600;cursor:pointer}
@@ -232,7 +241,7 @@ mark{background:var(--accent-soft);color:var(--ink);border-radius:3px;padding:0 
   .addrow .titulo{grid-column:1/-1;order:-1}
   .leadrow{grid-template-columns:1fr 1fr}
   .leadrow .btn{grid-column:1/-1}
-  .task{grid-template-columns:2.4em minmax(0,1fr) auto;row-gap:4px}
+  .task{grid-template-columns:auto minmax(0,1fr) auto;row-gap:4px}
   .task .due,.task .due-wrap{grid-column:2}
   .task .st{grid-column:2;justify-self:start}
   .task .acts{grid-column:3;grid-row:1;flex-direction:column;align-items:flex-end}
@@ -323,7 +332,7 @@ mark{background:var(--accent-soft);color:var(--ink);border-radius:3px;padding:0 
           </form>
         </div>
       </details>
-      <div class="legend"><span>✅ feita</span><span>⏰ em andamento</span><span>❌ a fazer</span><span>🔴 em atraso (marcado por você ou prazo vencido sem conclusão)</span><span>▸ 2/5 etapas = subtarefas da tarefa (toque para abrir)</span><span>↻ Repetir: toque no ↻ antes do prazo para a tarefa voltar sozinha toda semana, a cada 15 dias ou todo mês</span><span>🔧 Entrega = quem executa a etapa (pode ser alguém de fora)</span><span>↔ Transferir: arraste a tarefa até outro líder (computador) ou toque no ↔</span><span>⇅ Prioridade: arraste a tarefa para cima ou para baixo na lista (no celular, use ▲ ▼)</span></div>
+      <div class="legend"><span>✅ feita</span><span>⏰ em andamento</span><span>❌ a fazer</span><span>🔴 em atraso (marcado por você ou prazo vencido sem conclusão)</span><span>▸ 2/5 etapas = subtarefas da tarefa (toque para abrir)</span><span>A · B · C = prioridade (A: dinheiro, cliente ou prazo fixo · B: pode esperar alguns dias · C: rotina). Toque no círculo antes do status</span><span>↻ Repetir: toque no ↻ antes do prazo para a tarefa voltar sozinha toda semana, a cada 15 dias ou todo mês</span><span>🔧 Entrega = quem executa a etapa (pode ser alguém de fora)</span><span>↔ Transferir: arraste a tarefa até outro líder (computador) ou toque no ↔</span><span>⇅ Prioridade: arraste a tarefa para cima ou para baixo na lista (no celular, use ▲ ▼)</span></div>
     </section>
 
     <div class="boardbar" id="boardBar">
@@ -411,7 +420,12 @@ function indexar(){byId={};CH={};tarefas.forEach(t=>byId[t.id]=t);
   Object.values(CH).forEach(a=>a.sort(cmpPri))}
 /* prioridade manual: campo "ordem" (1 = primeiro). Sem ordem, vale atrasadas primeiro e depois prazo */
 function oVal(t){return typeof t.ordem==="number"?t.ordem:1e9}
-function cmpPri(x,y){return (oVal(x)-oVal(y))||(isLate(y)-isLate(x))||x.prazo.localeCompare(y.prazo)}
+/* prioridade A/B/C: A primeiro, depois B, C e sem letra; dentro da letra vale a ordem arrastada */
+const ORDENAR_PRIO=true;
+const PRIO={A:{l:"Prioridade A",d:"Mexe com dinheiro, cliente ou prazo que não dá para mudar"},B:{l:"Prioridade B",d:"Importante, mas pode esperar alguns dias"},C:{l:"Prioridade C",d:"Rotina ou melhoria"}};
+const LIMITE_A=3;
+function pRank(t){return t.prio==="A"?0:t.prio==="B"?1:t.prio==="C"?2:3}
+function cmpPri(x,y){return (ORDENAR_PRIO?pRank(x)-pRank(y):0)||(oVal(x)-oVal(y))||(isLate(y)-isLate(x))||x.prazo.localeCompare(y.prazo)}
 function irmaos(t){return (isSub(t)?kids(byId[t.pai]):tarefas.filter(x=>x.lider===t.lider&&!isSub(x))).slice().sort(cmpPri)}
 function mesmoGrupo(a,b){return a&&b&&a.id!==b.id&&(isSub(a)?(isSub(b)&&a.pai===b.pai):(!isSub(b)&&a.lider===b.lider))}
 async function gravarOrdem(lista){
@@ -450,6 +464,25 @@ async function gerarProxima(t){
   if(t.entrega)nova.entrega=t.entrega;if(t.pai)nova.pai=t.pai;if(typeof t.ordem==="number")nova.ordem=t.ordem;
   await db.collection("tarefas").add(nova);return nova.prazo}
 const REPCURTO={semanal:"Semanal",quinzenal:"Quinzenal",mensal:"Mensal"};
+function abrirPrioMenu(t,btn){
+  const ja=$("repMenu");fecharRepMenu();if(ja&&ja.dataset.id==="P"+t.id)return;
+  const m=el("div","repmenu");m.id="repMenu";m.dataset.id="P"+t.id;m.setAttribute("role","menu");
+  m.append(el("div","rm-h","Prioridade desta tarefa"));
+  [["A"],["B"],["C"],[""]].forEach(([k])=>{
+    const atual=(t.prio||"")===k;const b=el("button",atual?"sel":"");b.type="button";b.setAttribute("role","menuitem");
+    const tx=el("span","rm-crit");tx.append(el("span",null,(atual?"✓ ":"")+(k?PRIO[k].l:"Sem prioridade")));if(k)tx.append(el("small",null,PRIO[k].d));
+    b.append(tx);
+    b.onclick=async e=>{e.stopPropagation();fecharRepMenu();if(atual)return;
+      try{await db.doc("tarefas/"+t.id).update({prio:k||null,atualizadaEm:new Date().toISOString()});
+        const nA=tarefas.filter(x=>x.lider===t.lider&&x.status!=="feita"&&x.prio==="A"&&x.id!==t.id).length+(k==="A"?1:0);
+        if(k==="A"&&nA>LIMITE_A)toast("Atenção: "+primeiro(t.lider)+" já tem "+nA+" tarefas A abertas. Se tudo é A, nada é A.");
+        else toast(k?PRIO[k].l+" definida":"Prioridade removida")}catch(err){toast("Não foi possível salvar a prioridade")}};
+    m.append(b)});
+  posMenu(m,btn)}
+function posMenu(m,btn){document.body.append(m);menuY=scrollY;
+  const r=btn.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;
+  let x=Math.min(Math.max(8,r.left),innerWidth-mw-8),y=r.bottom+6;if(y+mh>innerHeight-8)y=Math.max(8,r.top-mh-6);
+  m.style.left=x+"px";m.style.top=y+"px";const f=m.querySelector("button.sel")||m.querySelector("button");if(f)f.focus({preventScroll:true})}
 function fecharRepMenu(){const m=$("repMenu");if(m)m.remove()}
 function abrirRepMenu(t,btn){
   const ja=$("repMenu");fecharRepMenu();if(ja&&ja.dataset.id===t.id)return;
@@ -461,14 +494,11 @@ function abrirRepMenu(t,btn){
     b.onclick=async e=>{e.stopPropagation();fecharRepMenu();if((t.repetir||"")===k)return;
       try{await db.doc("tarefas/"+t.id).update({repetir:k||null,atualizadaEm:new Date().toISOString()});toast(k?"↻ Agora repete "+REP[k].l+" — ao concluir, volta sozinha":"Não repete mais")}catch(err){toast("Não foi possível salvar a repetição")}};
     m.append(b)});
-  document.body.append(m);
-  const r=btn.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;
-  let x=Math.min(Math.max(8,r.left),innerWidth-mw-8),y=r.bottom+6;if(y+mh>innerHeight-8)y=Math.max(8,r.top-mh-6);
-  m.style.left=x+"px";m.style.top=y+"px";const f=m.querySelector("button.sel")||m.querySelector("button");if(f)f.focus({preventScroll:true});
+  posMenu(m,btn);
 }
 document.addEventListener("click",e=>{const m=$("repMenu");if(m&&!m.contains(e.target))fecharRepMenu()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")fecharRepMenu()});
-window.addEventListener("scroll",fecharRepMenu,{passive:true});window.addEventListener("resize",fecharRepMenu);
+let menuY=0;window.addEventListener("scroll",()=>{if($("repMenu")&&Math.abs(scrollY-menuY)>60)fecharRepMenu()},{passive:true});window.addEventListener("resize",fecharRepMenu);
 async function desfazerProxima(t){const c=tarefas.find(x=>x.origem===t.id&&x.status==="afazer");if(c)await db.doc("tarefas/"+c.id).delete()}
 function entregaTxt(t){return t.entrega?" — entrega: "+t.entrega:""}
 function extra(t){if(t.status==="feita")return"";if(isLate(t))return" (atrasada, prazo era "+br(t.prazo)+")";return" (prazo "+br(t.prazo)+")"}
@@ -477,6 +507,7 @@ function extra(t){if(t.status==="feita")return"";if(isLate(t))return" (atrasada,
 function limpa(x){return String(x||"").replace(/[*_~]/g,"").replace(/\s+/g," ").trim()}
 function linhaItem(t,l){
   let s="- ";
+  if(PRIO[t.prio])s+="["+t.prio+"] ";
   if(isLate(t))s+="*ATRASADA* · ";
   s+=limpa(t.titulo)+" — "+(isLate(t)?"desde "+br(t.prazo):br(t.prazo));
   if(t.status==="andamento"&&!isLate(t))s+=" (em andamento)";
@@ -572,7 +603,12 @@ function taskRow(t,ctx){
       dw.append(rb)}
     else if(t.repetir&&REP[t.repetir])dw.append(el("span","reptag","↻ "+REP[t.repetir].l))}
   dw.append(du);
-  li.append(m,tt,dw,s,acts);return li;
+  const mw=el("span","mwrap");
+  const pb=el("button","pbtn"+(PRIO[t.prio]?" p"+t.prio:""),PRIO[t.prio]?t.prio:"");pb.type="button";pb.id="pr-"+t.id;
+  pb.title=PRIO[t.prio]?PRIO[t.prio].l+" — toque para mudar":"Sem prioridade — toque para definir A, B ou C";pb.setAttribute("aria-label",pb.title);pb.setAttribute("aria-haspopup","menu");
+  if(canWrite)pb.onclick=e=>{e.stopPropagation();abrirPrioMenu(t,pb)};else{pb.disabled=true;if(!PRIO[t.prio])pb.hidden=true}
+  mw.append(pb,m);
+  li.append(mw,tt,dw,s,acts);return li;
 }
 
 function editRow(t,isSubRow){
@@ -776,6 +812,7 @@ function renderConcluidas(){
       const main=el("div","cc-main");main.append(el("span","cc-title",t.titulo));
       const meta=el("span","cc-meta");const add=(rot,val)=>{if(!val)return;if(meta.childNodes.length)meta.append(" · ");meta.append(rot,el("b",null,val))};
       add("Líder: ",liderNome(t.lider));
+      if(PRIO[t.prio])add("",PRIO[t.prio].l);
       if(isSub(t))add("Projeto: ",byId[t.pai].titulo);
       const ks=kids(t);if(ks.length){const ab=ks.filter(aberta).length;meta.append(" · Projeto com "+ks.length+" etapas"+(ab?" ("+ab+" ainda aberta"+(ab>1?"s":"")+")":""))}
       if(t.entrega)add("Entrega: ",t.entrega);

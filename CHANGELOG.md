@@ -1,5 +1,10 @@
 # Histórico de versões do app
 
+## v27 (02/12/2026)
+- Prioridade A/B/C (campo `prio`): círculo antes do status; toque abre menu com o critério de cada letra. A em vermelho, B em dourado, C em cinza.
+- Lista de cada líder e mensagem de WhatsApp ordenadas A → B → C → sem letra; dentro de cada letra vale a ordem arrastada. Itens com letra entram como "[A]" na mensagem.
+- Aviso quando um líder passa de 3 tarefas A abertas.
+
 ## v26 (02/12/2026)
 - Botão de repetição troca o seletor do sistema por um menu próprio, legível no tema escuro e no Windows: título, opção marcada com ✓ e dica (+7 dias, +15 dias, mesmo dia). Ícone ↻ no lugar do emoji 🔁, que aparecia como quadrado em alguns computadores.
 - Listas suspensas usam as cores do tema (texto não some mais no fundo branco).
