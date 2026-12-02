@@ -1,5 +1,8 @@
 # Histórico de versões do app
 
+## v25 (02/12/2026)
+- Botão 🔁 direto em cada linha, antes do prazo: escolhe Semanal, Quinzenal, Mensal ou Não repete, sem abrir o Editar. Fica dourado quando a tarefa repete.
+
 ## v24 (02/12/2026)
 - Tarefas recorrentes: opção 🔁 Repetir (toda semana, a cada 15 dias, todo mês) ao criar e no Editar (campo `repetir`).
 - Ao concluir uma recorrente, o app cria a próxima com o prazo do ciclo seguinte (campo `origem` aponta para a anterior). Se o prazo novo já tiver passado, avança até ficar em dia. O Desfazer/Reabrir apaga a cópia criada.
