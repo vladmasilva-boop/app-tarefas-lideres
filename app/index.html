@@ -961,7 +961,7 @@ $("status").textContent="Carregando o quadro…";
   if(!db){$("status").textContent="Os dados deste quadro só aparecem para quem entrou na conta com acesso a ele.";$("addPanel").hidden=true;return}
   const user=await claude.use("user");
   if(user){const c=await user.can("data.write");if(c===false){canWrite=false;$("addPanel").hidden=true}}
-  db.collection("lideres").orderBy("ordem").onSnapshot(s=>{lideres=s.docs.map(d=>({id:d.id,...d.data()}));$("status").textContent="";liveRender()},()=>{$("status").textContent="Não foi possível carregar os líderes. Recarregue a página."});
+  db.collection("lideres").orderBy("ordem").onSnapshot(s=>{lideres=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.nome||"").localeCompare(String(b.nome||""),"pt",{sensitivity:"base"}));$("status").textContent="";liveRender()},()=>{$("status").textContent="Não foi possível carregar os líderes. Recarregue a página."});
   db.collection("tarefas").onSnapshot(s=>{tarefas=s.docs.map(d=>({id:d.id,...d.data()}));liveRender()},()=>{$("status").textContent="Não foi possível carregar as tarefas. Recarregue a página."});
 })();
 </script>

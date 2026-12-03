@@ -1,5 +1,8 @@
 # Histórico de versões do app
 
+## v30 (03/12/2026)
+- Líderes sempre em ordem alfabética: no quadro, nas listas de escolha e em "Líderes cadastrados". Líder novo já entra no lugar certo.
+
 ## v29 (02/12/2026)
 - Tarefas com etapas mostram o ↻ apagado (alinhado com as outras linhas); ao tocar, explica que projeto não se repete e que a repetição vai em cada etapa.
 
